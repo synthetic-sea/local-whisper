@@ -1,17 +1,10 @@
-//
-//  LocalWhisperApp.swift
-//  LocalWhisper
-//
-//  Created by Synthetic Sea on 5/10/26.
-//
-
 import SwiftUI
 
 @main
 struct LocalWhisperApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
+        Settings { EmptyView() }
     }
 }

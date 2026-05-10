@@ -1,0 +1,15 @@
+{
+  "originHash" : "1b4c7ffe2cc503af03707869a7c2b66b591f1aba92f28a998a7e7149c8147edb",
+  "pins" : [
+    {
+      "identity" : "whisper.cpp",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ggerganov/whisper.cpp",
+      "state" : {
+        "branch" : "gg/objc",
+        "revision" : "b67bdc94308246f092b78be81fe715a06f120fae"
+      }
+    }
+  ],
+  "version" : 3
+}

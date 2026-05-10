@@ -1,0 +1,74 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode user state
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+DerivedData/
+.build/
+build/
+
+# Swift Package Manager
+Packages/
+.swiftpm/
+
+# CocoaPods / Carthage, if added later
+Pods/
+Carthage/Build/
+
+# Build products and archives
+*.app
+*.dSYM/
+*.ipa
+*.xcarchive
+*.xcresult
+
+# Compiler and native build intermediates
+*.o
+*.lo
+*.la
+*.a
+*.dylib
+*.so
+*.pcm
+*.modulemap
+
+# Logs and diagnostics
+*.log
+*.trace
+*.crash
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.xcconfig.local
+
+# Editor and tool caches
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Local transcription/model artifacts
+models/
+Models/
+*.gguf
+*.mlmodelc/
+*.wav
+*.m4a
+*.mp3
+*.caf
+
+# Test and coverage output
+coverage/
+*.profdata
+*.profraw
