@@ -3,12 +3,20 @@ import AVFoundation
 import UserNotifications
 
 class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+    private enum DictationState {
+        case idle
+        case recording
+        case processing
+    }
+
     private var statusBar: StatusBarController!
     private var hotkey: HotkeyMonitor!
     private var recorder: AudioRecorder!
     private var transcriber: WhisperTranscriber!
     private var inputDeviceManager: AudioInputDeviceManager!
     private var modelManager: WhisperModelManager!
+    private var dictationState: DictationState = .idle
+    private var pendingStop: DispatchWorkItem?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
@@ -33,23 +41,58 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     }
 
     private func startRecording() {
-        statusBar.setRecording(true)
+        if let pendingStop {
+            pendingStop.cancel()
+            self.pendingStop = nil
+            dictationState = .recording
+            statusBar.setStatus(.recording)
+            return
+        }
+
+        guard dictationState == .idle else { return }
+
+        dictationState = .recording
+        statusBar.setStatus(.recording)
         recorder.start()
     }
 
     private func stopAndTranscribe() {
+        guard dictationState == .recording, pendingStop == nil else { return }
+
+        let stopWork = DispatchWorkItem { [weak self] in
+            self?.finishRecordingAndTranscribe()
+        }
+        pendingStop = stopWork
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: stopWork)
+    }
+
+    private func finishRecordingAndTranscribe() {
+        guard dictationState == .recording else { return }
+
+        pendingStop = nil
+        dictationState = .processing
+        statusBar.setStatus(.processing)
+
         recorder.stop { [weak self] audioURL in
-            guard let self, let audioURL else { return }
+            guard let self, let audioURL else {
+                self?.dictationState = .idle
+                self?.statusBar.setStatus(.idle)
+                return
+            }
             Task {
                 do {
                     let text = try await self.transcriber.transcribe(audioURL: audioURL)
                     await MainActor.run {
-                        self.statusBar.setRecording(false)
                         self.pasteText(text)
+                        self.dictationState = .idle
+                        self.statusBar.setStatus(.idle)
                     }
                 } catch {
                     print("Transcription error: \(error)")
-                    await MainActor.run { self.statusBar.setRecording(false) }
+                    await MainActor.run {
+                        self.dictationState = .idle
+                        self.statusBar.setStatus(.idle)
+                    }
                 }
             }
         }

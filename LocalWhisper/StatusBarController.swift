@@ -1,13 +1,16 @@
 import AppKit
 
+enum AppStatus {
+    case idle
+    case recording
+    case processing
+}
+
 class StatusBarController: NSObject, NSMenuDelegate {
     private let statusItem: NSStatusItem
     private let inputDeviceManager: AudioInputDeviceManager
     private let modelManager: WhisperModelManager
     private let onModelSelected: (String) -> Void
-
-    private let idleSymbol      = "waveform.circle"
-    private let recordingSymbol = "waveform.circle.fill"
 
     init(
         inputDeviceManager: AudioInputDeviceManager,
@@ -19,17 +22,42 @@ class StatusBarController: NSObject, NSMenuDelegate {
         self.onModelSelected = onModelSelected
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
-        setRecording(false)
+        setStatus(.idle)
         buildMenu()
     }
 
-    func setRecording(_ recording: Bool) {
+    func setStatus(_ status: AppStatus) {
         DispatchQueue.main.async {
-            let symbolName = recording ? self.recordingSymbol : self.idleSymbol
-            let image = NSImage(systemSymbolName: symbolName, accessibilityDescription: recording ? "Recording" : "Idle")
+            let image = self.image(for: status)
             image?.isTemplate = true
             self.statusItem.button?.image = image
         }
+    }
+
+    private func image(for status: AppStatus) -> NSImage? {
+        let symbol: String
+        let fallbackSymbol: String?
+        let description: String
+
+        switch status {
+        case .idle:
+            symbol = "waveform.circle"
+            fallbackSymbol = "waveform"
+            description = "Idle"
+        case .recording:
+            symbol = "waveform.circle.fill"
+            fallbackSymbol = "waveform"
+            description = "Recording"
+        case .processing:
+            symbol = "hourglass.circle"
+            fallbackSymbol = "hourglass"
+            description = "Processing"
+        }
+
+        return NSImage(systemSymbolName: symbol, accessibilityDescription: description)
+            ?? fallbackSymbol.flatMap {
+                NSImage(systemSymbolName: $0, accessibilityDescription: description)
+            }
     }
 
     private func buildMenu() {
